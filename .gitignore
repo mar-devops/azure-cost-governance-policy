@@ -1,0 +1,8 @@
+# Compiled Bicep output (JSON build artifacts)
+main.json
+modules/*.json
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
