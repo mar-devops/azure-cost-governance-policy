@@ -11,6 +11,17 @@ modules/
   policy-assignment.bicep           # assigns the definition at subscription scope
 ```
 
+## Deploy
+
+Subscription-scope deployment. Preview first:
+
+```bash
+az deployment sub what-if --location germanywestcentral --template-file main.bicep
+az deployment sub create  --location germanywestcentral --template-file main.bicep
+```
+
+> With `excludeSandbox: false` (default in `main.bicep`) the Deny effect applies to **every** resource group in the subscription - see the incident below. Remove the assignment after testing: `az policy assignment delete --name pa-prj2-test-01`
+
 ## Verified Behavior
 
 - `az group create` **without** a `CostCenter` tag -> blocked (`RequestDisallowedByPolicy`)
@@ -33,7 +44,3 @@ Verified via `az policy assignment list` returning no assignments.
 | 1 | `deny` blocks new or updated resources; `audit` only flags non-compliant resources in the Compliance blade -- neither acts retroactively on resources that already exist |
 | 2 | Assignment scope is inherited down the hierarchy (subscription -> every resource group below it) unless explicitly excluded via `notScopes` |
 | 3 | A subscription-scoped Deny assignment with an empty `notScopes` has subscription-wide blast radius -- it blocks unrelated projects, not just the one under test |
-
-## Screenshots
-
-*Screenshot pairs (tag missing -> blocked, tag present -> succeeds) to be added.*

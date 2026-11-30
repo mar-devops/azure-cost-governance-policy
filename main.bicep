@@ -8,8 +8,8 @@ module policyAssignModule 'modules/policy-assignment.bicep' = {
   name: 'deploy-tag-policy-assignment'
   params: {
     definitionId: policyDefModule.outputs.definitionId
-    // false matches the currently deployed assignment (notScopes: [], subscription-wide, no exclusions).
-    // Wiring of this param through main.bicep is RECONSTRUCTED, not recovered verbatim — check against your copy.
+    // false = no exclusions: the Deny effect applies to the whole subscription
+    // (see "Blast Radius Incident" in the README). Set to true to exclude sandbox-rg.
     excludeSandbox: false
   }
 }

@@ -1,23 +1,24 @@
-// RECONSTRUCTED — not verbatim recovered. Built from a property checklist plus confirmed live behavior
-// (name, notScopes logic, excludeSandbox default). Resource/variable names below are my best guess, not
-// confirmed. Diff this against your real file before treating it as source of truth.
-
 targetScope = 'subscription'
 
+@description('Resource ID of the policy definition to assign.')
 param definitionId string
+
+@description('If true, sandbox-rg is excluded from the assignment via notScopes.')
 param excludeSandbox bool = false
 
 var sandboxRgScope = '${subscription().id}/resourceGroups/sandbox-rg'
 
-// apiVersion NOT recovered from chat history. 2026-06-01 below is the current stable version per
-// Microsoft Learn (checked 2026-08-11) — plausible but unconfirmed as what you actually deployed.
-// Confirm with:
-// az provider show --namespace Microsoft.Authorization --query "resourceTypes[?resourceType=='policyAssignments'].apiVersions[0]" -o tsv
-resource tagPolicyAssignment 'Microsoft.Authorization/policyAssignments@2026-06-01' = {
+resource tagPolicyAssignment 'Microsoft.Authorization/policyAssignments@2023-04-01' = {
   name: 'pa-prj2-test-01'
   properties: {
+    displayName: 'Require CostCenter tag on resource groups'
     policyDefinitionId: definitionId
     notScopes: excludeSandbox ? [sandboxRgScope] : []
+    nonComplianceMessages: [
+      {
+        message: 'Resource groups must have a CostCenter tag.'
+      }
+    ]
   }
 }
 

@@ -1,14 +1,19 @@
 targetScope = 'subscription'
 
+@description('Tag that every resource group must carry.')
 param tagName string = 'CostCenter'
+
+@description('deny blocks non-compliant resource groups, audit only reports them.')
+@allowed([
+  'deny'
+  'audit'
+])
 param policyEffect string = 'deny'
 
-// KNOWN OPEN ISSUE (flagged before, not confirmed resolved):
-// this apiVersion is a preview version. For a portfolio piece, check for a stable GA version:
-// az provider show --namespace Microsoft.Authorization --query "resourceTypes[?resourceType=='policyDefinitions'].apiVersions[0]" -o tsv
-resource tagPolicy 'Microsoft.Authorization/policyDefinitions@2026-01-01-preview' = {
+resource tagPolicy 'Microsoft.Authorization/policyDefinitions@2023-04-01' = {
   name: 'require-costcenter-tag-on-rg'
   properties: {
+    displayName: 'Require ${tagName} tag on resource groups'
     policyType: 'Custom'
     mode: 'All'
     parameters: {
@@ -18,7 +23,7 @@ resource tagPolicy 'Microsoft.Authorization/policyDefinitions@2026-01-01-preview
           displayName: 'Tag Name'
           description: 'Name of the tag to require on resource groups'
         }
-        defaultValue: 'CostCenter'
+        defaultValue: tagName
       }
     }
     policyRule: {
